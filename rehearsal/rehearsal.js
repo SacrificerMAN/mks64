@@ -96,12 +96,12 @@ function showCollection(which){
  activeCollection=which;archive=[...collections[which],...custom[which]];
  const candidates=which==='candidates',year=candidates?2026:2024,id=candidates?'Candidates2026':'WorldChamp2024';
  $('editionLabel').textContent=candidates?'Candidates edition':'Championship match';
- $('download').href=candidates?'./Candidates_8_Player_1959-2026.pgn':'./World_Championship_1886-2024.pgn';
+ $('download').href=candidates?'./Candidates_Open_1950-2026.pgn':'./World_Championship_1886-2024.pgn';
  $('download').textContent=candidates?'Download Candidates PGN':'Download Championship PGN';
  const selected=archive.findIndex(e=>e.id===id);
  events(selected<0?0:selected);
  const core=collections[which];
- $('library').textContent=core.reduce((n,e)=>n+e.games.length,0).toLocaleString()+' playable games · '+core.length+(candidates?' editions · 1959–':' matches · 1886–')+year;
+ $('library').textContent=core.reduce((n,e)=>n+e.games.length,0).toLocaleString()+' playable games · '+core.length+(candidates?' events · 1950–':' matches · 1886–')+year;
 }
 $('collection').onchange=()=>showCollection($('collection').value);
 $('start').onclick=()=>start();$('study').onclick=()=>{ $('mode').value='replay';start(); };$('study-to-test').onclick=()=>{ $('mode').value='timed';start(); };$('event').onchange=games;for(const id of ['game','color','mode'])$(id).onchange=preview;
@@ -121,5 +121,5 @@ try{
  const response=await fetch('./archive.json');if(!response.ok)throw Error('Could not load data');
  collections.world=await response.json();if(!collections.world.length)throw Error('Empty archive');
  showCollection('world');
- try{const response=await fetch('./candidates.json');if(response.ok){collections.candidates=await response.json();if(collections.candidates.length)$('collection').disabled=false;}}catch{}
+ try{const response=await fetch('./candidates_open.json');if(response.ok){collections.candidates=await response.json();if(collections.candidates.length)$('collection').disabled=false;}}catch{}
 }catch{output('Archive could not load. You can still upload your own PGN.');}

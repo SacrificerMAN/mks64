@@ -347,6 +347,8 @@ function authApi(req, res, url) {
 const REHEARSAL_FILES = new Map([
   ["/rehearsal/archive.json", "application/json; charset=utf-8"],
   ["/rehearsal/candidates.json", "application/json; charset=utf-8"],
+  ["/rehearsal/candidates_open.json", "application/json; charset=utf-8"],
+  ["/rehearsal/Candidates_Open_1950-2026.pgn", "application/x-chess-pgn"],
   ["/rehearsal/World_Championship_1886-2024.pgn", "application/x-chess-pgn"],
   ["/rehearsal/Candidates_8_Player_1959-2026.pgn", "application/x-chess-pgn"],
 ]);
