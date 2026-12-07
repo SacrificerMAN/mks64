@@ -343,5 +343,29 @@ function authApi(req, res, url) {
   return false;
 }
 
-http.createServer((req,res)=>{const url=new URL(req.url,`http://${req.headers.host}`);if(req.method==="POST"&&url.pathname==="/api/chat")return chat(req,res);if((req.method==="GET"||req.method==="POST")&&url.pathname==="/api/whatsapp/handoff")return handoffApi(req,res,url);if(req.method==="POST"&&url.pathname==="/api/whatsapp/webhook")return whatsappWebhook(req,res);if(req.method==="GET"&&url.pathname==="/api/agents/status")return agentStatusApi(req,res);if(req.method==="GET"&&url.pathname==="/api/health")return send(res,200,JSON.stringify({ok:true,model:MODEL,key:Boolean(KEY),whatsappWebhook:"/api/whatsapp/webhook",handoff:true,agents:true,leadAlerts:Boolean(TELEGRAM_BOT_TOKEN&&TELEGRAM_ADMIN_CHAT_ID)}));if(url.pathname.startsWith("/api/auth/"))return authApi(req,res,url);if(url.pathname.startsWith("/api/quiz/"))return quizApi(req,res,url);if(req.method!=="GET"&&req.method!=="HEAD")return send(res,405,"Method not allowed","text/plain");serveStatic(req,res);}).listen(PORT,"0.0.0.0",()=>console.log("listening",PORT));
+
+const REHEARSAL_FILES = new Map([
+  ["/rehearsal/archive.json", "application/json; charset=utf-8"],
+  ["/rehearsal/candidates.json", "application/json; charset=utf-8"],
+  ["/rehearsal/World_Championship_1886-2024.pgn", "application/x-chess-pgn"],
+  ["/rehearsal/Candidates_8_Player_1959-2026.pgn", "application/x-chess-pgn"],
+]);
+function serveRehearsalData(req, res, url) {
+  const type = REHEARSAL_FILES.get(url.pathname);
+  if (!type) return false;
+  const file = path.join(ROOT, url.pathname + ".gz");
+  fs.readFile(file, (error, data) => {
+    if (error) return send(res, 404, "Rehearsal data not found", "text/plain");
+    const headers = {"Content-Type": type, "Vary": "Accept-Encoding", "Cache-Control": "public, max-age=300"};
+    if (/(?:^|,)\s*gzip\s*(?:,|$|;\s*q=(?:1(?:\.0+)?|0\.[0-9]*[1-9][0-9]*)\s*(?:,|$))/i.test(req.headers["accept-encoding"] || "")) {
+      headers["Content-Encoding"] = "gzip";
+    } else {
+      data = require("node:zlib").gunzipSync(data);
+    }
+    res.writeHead(200, {...headers, "Content-Length": data.length});
+    res.end(req.method === "HEAD" ? undefined : data);
+  });
+  return true;
+}
+http.createServer((req,res)=>{const url=new URL(req.url,`http://${req.headers.host}`);if((req.method==="GET"||req.method==="HEAD")&&serveRehearsalData(req,res,url))return;if(req.method==="POST"&&url.pathname==="/api/chat")return chat(req,res);if((req.method==="GET"||req.method==="POST")&&url.pathname==="/api/whatsapp/handoff")return handoffApi(req,res,url);if(req.method==="POST"&&url.pathname==="/api/whatsapp/webhook")return whatsappWebhook(req,res);if(req.method==="GET"&&url.pathname==="/api/agents/status")return agentStatusApi(req,res);if(req.method==="GET"&&url.pathname==="/api/health")return send(res,200,JSON.stringify({ok:true,model:MODEL,key:Boolean(KEY),whatsappWebhook:"/api/whatsapp/webhook",handoff:true,agents:true,leadAlerts:Boolean(TELEGRAM_BOT_TOKEN&&TELEGRAM_ADMIN_CHAT_ID)}));if(url.pathname.startsWith("/api/auth/"))return authApi(req,res,url);if(url.pathname.startsWith("/api/quiz/"))return quizApi(req,res,url);if(req.method!=="GET"&&req.method!=="HEAD")return send(res,405,"Method not allowed","text/plain");serveStatic(req,res);}).listen(PORT,"0.0.0.0",()=>console.log("listening",PORT));
 

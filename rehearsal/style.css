@@ -1,0 +1,27 @@
+:root{color-scheme:dark;--ink:#f3eee5;--muted:#b9b4a9;--accent:#f5c479;--panel:#222927;--edge:#414b44}*{box-sizing:border-box}body{margin:0;background:#141a18;color:var(--ink);font:16px/1.45 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:28px clamp(14px,4vw,40px) 44px}header{margin:0 0 20px}.eyebrow{font-size:.8rem;letter-spacing:.12em;color:var(--accent);font-weight:650}h1{font:650 clamp(2.2rem,5vw,3.6rem)/1.06 Georgia,serif;margin:.25em 0}h2{margin:0 0 8px;font-size:1.15rem}p{margin:.5rem 0;color:var(--muted)}.shell{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:24px;align-items:start}.panel{padding:20px;background:var(--panel);border:1px solid var(--edge);border-radius:16px}label{display:grid;gap:4px;margin:9px 0;color:var(--muted);font-size:.9rem}select,input,button{font:inherit;color:var(--ink);background:#1b211f;border:1px solid #637067;border-radius:8px;min-height:42px;padding:7px 11px;min-width:0}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--accent);color:#20170c;font-weight:700;border-color:transparent}.pair,.actions{display:flex;gap:8px;flex-wrap:wrap}.pair label{flex:1}.actions{margin:.55rem 0}.clockline{display:flex;align-items:center;justify-content:space-between;margin:.45rem 0;font-weight:650}.clockline output{font:700 1.3rem ui-monospace,monospace;border-radius:8px;padding:4px 13px;background:#2e3932}.clockline output.active{color:#20170c;background:var(--accent)}#board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#769656;touch-action:manipulation}.sq{display:grid;place-items:center;position:relative;padding:0;min-height:0;min-width:0;aspect-ratio:1;border:0;border-radius:0;color:#171b19;font:clamp(1.5rem,5.5vw,3.6rem)/1 "DejaVu Sans","Segoe UI Symbol",serif}.sq.light{background:#eeeed2}.sq.dark{background:#769656}.sq.white span{text-shadow:0 1px 1px #211d16;color:#fff9eb}.sq.selected{box-shadow:inset 0 0 0 4px #1b573d}.sq.mark{box-shadow:inset 0 0 0 4px #e1cc45}.sq small{position:absolute;bottom:0;left:3px;font:700 clamp(.48rem,1.4vw,.68rem) system-ui;opacity:.7}.sq:focus-visible{z-index:2;outline:3px solid #1e3676;outline-offset:-3px}a{color:var(--accent)}#feedback{color:var(--ink);min-height:2.8em}#played{min-height:1.5em;max-height:6em;overflow:auto;font-family:ui-monospace,monospace}#misses{display:flex;flex-wrap:wrap;gap:6px}.own{margin-top:16px;padding-top:10px;border-top:1px solid var(--edge)}[hidden]{display:none!important}@media(max-width:680px){main{padding-top:13px}.shell{grid-template-columns:1fr;gap:14px}header p{font-size:.9rem}.sq{font-size:clamp(1.6rem,8vw,3.1rem)}.panel{padding:14px}}
+#study-moves{display:flex;flex-wrap:wrap;gap:5px;max-height:10rem;overflow:auto;padding-bottom:4px}#study-moves button{font-family:ui-monospace,monospace;min-height:34px;padding:4px 7px;font-size:.85rem}#study-moves button[aria-current=step]{background:var(--accent);color:#20170c}
+
+/* Green/ivory tournament board with crisp self-hosted Staunton pieces. */
+#board{border-radius:3px;isolation:isolate;box-shadow:0 3px 12px #0005}
+.sq{overflow:hidden}
+.sq.light{background:#eeeed2;color:#769656}
+.sq.dark{background:#769656;color:#eeeed2}
+.sq.mark{background:#baca44;box-shadow:none}
+.sq.light.mark{background:#f6f669;color:#6f813d}
+.sq.dark.mark{color:#f6f6d9}
+.sq.selected{background:#baca44;box-shadow:inset 0 0 0 2px #657c24}
+.sq.light.selected{background:#f6f669;color:#6f813d}
+.sq .piece{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 1px 0 #0003)}
+.sq small.coord{bottom:auto;left:auto;opacity:1;color:inherit;font:700 clamp(.55rem,1.45vw,.875rem)/1 system-ui;pointer-events:none}
+.sq .rank{top:3px;left:3px!important}
+.sq .file{bottom:3px!important;right:3px}
+
+/* Keep all play controls within thumb reach, in the board panel. */
+.board-controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0 0}
+.board-controls button{min-height:44px;min-width:0;padding:6px;font-size:.85rem;line-height:1.18}
+.board-controls #study,.board-controls #study-to-test,.board-controls #start{grid-column:span 2}
+.board-controls #prev,.board-controls #next{grid-column:span 3}
+.board-controls #hint{grid-column:1/-1}
+@media(min-width:1000px){.board-controls{grid-template-columns:1fr 1.28fr 1.35fr 1.05fr 1.05fr}.board-controls #study,.board-controls #study-to-test,.board-controls #start,.board-controls #prev,.board-controls #next{grid-column:auto}}
+
+.hub-return{display:inline-block;margin-bottom:8px}

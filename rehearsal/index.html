@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Chess Rehearsal | Saran Chess Academy</title><link rel="stylesheet" href="./style.css"></head>
+<body><main>
+<header><a class="hub-return" href="/explore.html">Chess Hub</a><div class="eyebrow">SARAN CHESS ACADEMY · TRAINING ROOM</div><h1>Chess Rehearsal</h1><p>Replay the exact moves of World Championship and Candidates games. No engine improvisation.</p></header>
+<div class="shell"><section class="play" aria-label="Game board">
+<div class="clockline"><span id="topLabel">Black</span><output id="topClock">3:00</output></div>
+<div id="board" aria-label="Chessboard"></div>
+<div class="clockline"><span id="bottomLabel">White</span><output id="bottomClock">3:00</output></div>
+<div class="actions board-controls" role="group" aria-label="Controls for this chessboard"><button class="primary" id="study" disabled>Study Game</button><button id="study-to-test" disabled>3+2 Rehearsal</button><button id="start" disabled>Restart selected mode</button><button id="prev" disabled>Previous move</button><button id="next" disabled>Next move</button><button id="hint" hidden>Hint</button></div>
+</section><section class="panel">
+<h2>Choose a game</h2><label>Collection<select id="collection" disabled><option value="world">World Championship Matches</option><option value="candidates">Candidates · 8-player round-robin</option></select></label><label><span id="editionLabel">Championship match</span><select id="event"></select></label>
+<label>Game<select id="game"></select></label>
+<div class="pair"><label>Play as<select id="color"><option value="w">White</option><option value="b">Black</option></select></label><label>Mode<select id="mode"><option value="replay">Study Game</option><option value="timed">3+2 Test</option><option value="practice">Untimed Practice</option></select></label></div>
+
+<p id="feedback" role="status">Loading the game archive…</p><p id="played" aria-label="Moves played"></p><div id="study-moves" role="group" aria-label="Full game move list" hidden></div>
+<div id="review" hidden><h3>Missed positions</h3><div id="misses"></div></div>
+<section class="own"><label>Open your own PGN<input type="file" id="upload" accept=".pgn,.txt"></label><p id="library"></p><a id="download" href="./World_Championship_1886-2024.pgn" download>Download Championship PGN</a> · <a href="https://www.pgnmentor.com/files.html#worldchamp">PGN Mentor</a> · <a href="https://lichess.org/broadcast/fide-world-chess-championship-2023/tie-breaks/jCs1wd0E">2023 rapid tie-breaks</a></section>
+</section></div>
+</main><script type="module" src="./rehearsal.js"></script></body></html>
