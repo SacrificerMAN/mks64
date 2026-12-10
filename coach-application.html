@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Apply to teach chess online at Saran Chess Academy. FIDE rating 1400–1800. Tamil and English required.">
+<meta name="theme-color" content="#091428">
+<title>Online Chess Coach Application | Saran Chess Academy</title>
+<style>
+:root{color-scheme:dark;--bg:#091428;--card:#111f36;--ink:#faf7eb;--muted:#c7d0dd;--gold:#f5cd70;--border:#46516b;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182c4f,var(--bg) 65%);color:var(--ink);line-height:1.55}a{color:var(--gold)}header,main,footer{width:min(100% - 2rem,780px);margin-inline:auto}header{padding:1.25rem 0;border-bottom:1px solid var(--border)}header a{text-decoration:none;font-weight:750;letter-spacing:.04em}main{padding:1.9rem 0 .65rem}.eyebrow{font-size:.82rem;letter-spacing:.12em;color:var(--gold);font-weight:750;text-transform:uppercase;margin:0}.hero h1{font:700 clamp(2.3rem,7vw,3.8rem)/1.06 Georgia,serif;margin:.45rem 0}.hero p{max-width:60ch}.requirements{display:flex;gap:.5rem;flex-wrap:wrap;padding:0;list-style:none;margin:1.25rem 0}.requirements li{color:var(--gold);border:1px solid var(--border);border-radius:100px;padding:.3rem .8rem;font-weight:650;font-size:.91rem}.card{padding:clamp(1rem,4vw,2rem);margin:1.4rem 0;background:var(--card);border:1px solid var(--border);border-radius:20px}.card h2{margin:0 0 .35rem}.help,footer{color:var(--muted);font-size:.91rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.wide{grid-column:1/-1}label{display:block;font-weight:650;margin-bottom:.3rem}input:not([type=checkbox]),textarea{padding:.72rem .8rem;font:inherit;color:var(--ink);width:100%;background:#0a1426;border:1px solid var(--border);border-radius:.55rem}textarea{min-height:6rem;resize:vertical}input:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.check{display:flex;gap:.6rem;align-items:flex-start}.check input{margin:.35rem 0 0}.check label{font-weight:500}button,#open-whatsapp{min-height:46px;padding:.7rem 1rem;border:0;border-radius:.6rem;font:700 1rem system-ui;background:var(--gold);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}#open-whatsapp[hidden]{display:none}#application-status{margin:.8rem 0 .5rem}footer{padding:0 0 1.5rem} @media(max-width:540px){.grid{grid-template-columns:1fr}.wide{grid-column:1}button,#open-whatsapp{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<header><a href="/" aria-label="Saran Chess Academy home">♞ &nbsp;Saran Chess Academy</a></header>
+<main>
+<section class="hero" aria-labelledby="job-title">
+<p class="eyebrow">We’re hiring</p>
+<h1 id="job-title">Online Chess Coach</h1>
+<p>Teach chess to kids online in Tamil and English.</p>
+<ul class="requirements"><li>FIDE rating 1400–1800</li><li>Tamil and English required</li><li>Earnings: ₹50,000–₹60,000</li></ul>
+</section>
+<section class="card" aria-labelledby="form-title">
+<h2 id="form-title">Apply to coach</h2>
+<p class="help">Fill in the form, then open WhatsApp and send your prepared application to Saran Chess Academy. All fields are required.</p>
+<form id="coach-form" class="grid" method="post">
+<div class="wide"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="100" required></div>
+<div><label for="fide-id">FIDE ID</label><input id="fide-id" name="fideId" inputmode="numeric" pattern="[0-9]{3,12}" maxlength="12" required></div>
+<div><label for="rating">Current FIDE rating</label><input id="rating" name="rating" type="number" inputmode="numeric" min="1400" max="1800" step="1" required></div>
+<div class="wide"><label for="experience">Chess coaching experience</label><textarea id="experience" name="experience" maxlength="600" required placeholder="Tell us briefly whom you’ve coached and for how long. If you’re new to coaching, say so."></textarea></div>
+<div class="wide check"><input type="checkbox" id="languages" name="languages" required><label for="languages">I can teach chess in both Tamil and English.</label></div>
+<div class="wide"><button type="submit" disabled>Prepare my application</button><p id="application-status" role="status" aria-live="polite"></p><a id="open-whatsapp" hidden rel="noopener noreferrer">Open WhatsApp to send</a></div>
+</form>
+<noscript><p>Enable JavaScript to prepare your application.</p></noscript>
+<p class="help">This page does not store your application. Your details are shared with the academy when you send the WhatsApp message. <a href="/privacy.html">Privacy policy</a>.</p>
+</section>
+</main>
+<footer>© Saran Chess Academy</footer>
+<script>const form=document.querySelector('#coach-form');
+const status=document.querySelector('#application-status');
+const link=document.querySelector('#open-whatsapp');
+const compose=values=>[
+  'Coach application | Saran Chess Academy',
+  'Name: '+values.get('name').trim(),
+  'FIDE ID: '+values.get('fideId').trim(),
+  'FIDE rating: '+values.get('rating').trim(),
+  'Teaching languages: Tamil and English',
+  'Coaching experience: '+values.get('experience').trim()
+].join('\n');
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const values=new FormData(form);
+  if(!values.get('name').trim()||!values.get('experience').trim()){
+    status.textContent='Please enter your name and coaching experience.';
+    link.hidden=true;
+    return;
+  }
+  link.href='https://wa.me/919354811377?text='+encodeURIComponent(compose(values));
+  link.hidden=false;
+  status.textContent='Your application is ready. Open WhatsApp and tap Send to submit it.';
+  link.focus();
+});
+form.addEventListener('input',()=>{
+  link.hidden=true;
+  link.removeAttribute('href');
+  status.textContent='';
+});
+form.querySelector('button[type=submit]').disabled=false;</script>
+</body>
+</html>
