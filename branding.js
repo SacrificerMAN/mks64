@@ -1,5 +1,5 @@
 (function () {
-  var iconUrl = "/favicon.ico?v=20261008";
+  var iconUrl = "/saran-knight-logo.png";
 
 
   function preserveHomepageBranding() {
@@ -34,7 +34,7 @@
 
     var icon = document.createElement("link");
     icon.rel = "icon";
-    icon.type = "image/x-icon";
+    icon.type = "image/png";
     icon.href = iconUrl;
     document.head.appendChild(icon);
 
@@ -47,31 +47,26 @@
 
 
   function setHeaderLogo() {
-    var brand = document.querySelector("nav a.logo");
-    if (!brand || brand.dataset.scaBrandingApplied === "true") return;
-
-
-    brand.dataset.scaBrandingApplied = "true";
-    brand.textContent = "";
-    brand.setAttribute("aria-label", "Saran Chess Academy home");
-    brand.style.display = "inline-flex";
-    brand.style.alignItems = "center";
-    brand.style.lineHeight = "1";
-
-
-    var logo = document.createElement("img");
-    logo.src = "/saran-chess-academy-logo.png";
-    logo.alt = "Saran Chess Academy";
-    logo.decoding = "async";
-    logo.style.display = "block";
-    logo.style.width = "180px";
-    logo.style.maxWidth = "46vw";
-    logo.style.height = "auto";
-    logo.style.maxHeight = "52px";
-    logo.style.objectFit = "contain";
-    brand.appendChild(logo);
+    var brands = document.querySelectorAll("nav a.logo, nav a.brand, .site-nav a.brand");
+    for (var i = 0; i < brands.length; i += 1) {
+      var brand = brands[i];
+      if (brand.getAttribute("href") !== "/" || !/Saran Chess Academy/i.test(brand.textContent) || brand.dataset.scaBrandingApplied === "true") continue;
+      brand.dataset.scaBrandingApplied = "true";
+      brand.textContent = "";
+      brand.setAttribute("aria-label", "Saran Chess Academy home");
+      brand.style.display = "inline-flex";
+      brand.style.alignItems = "center";
+      brand.style.gap = "8px";
+      var logo = document.createElement("img");
+      logo.src = iconUrl;
+      logo.alt = "";
+      logo.width = 34;
+      logo.height = 34;
+      logo.style.flex = "none";
+      brand.appendChild(logo);
+      brand.appendChild(document.createTextNode("Saran Chess Academy"));
+    }
   }
-
 
   function setCanonical() {
     var canonical = document.querySelector('link[rel="canonical"]');
