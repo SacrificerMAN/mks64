@@ -91,5 +91,5 @@ async function showNearby(path,areaId){
 }
 if(regional){
  showNearby('/api/tournaments/fide-india','nearby-india');
- showNearby('/api/tournaments/us-chess','nearby-usa');
+ showNearby('/api/tournaments/usa','nearby-usa');
 }
