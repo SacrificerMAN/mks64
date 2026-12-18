@@ -108,6 +108,9 @@
 <style id="sca-student-gallery-style">
 .student-photo-gallery{gap:10px}
 .student-photo-gallery img{border:3px solid #d4af37;box-shadow:0 8px 24px rgba(212,175,55,.16);background:#171717}
+.home-tournaments-mobile{display:none}
+@media(min-width:901px) and (max-width:1280px){.home-main-nav .nav-links{flex-wrap:wrap;row-gap:7px}.home-main-nav>.logo,.home-main-nav>.btn{flex-shrink:0}}
+@media(max-width:900px){.home-tournaments-mobile{display:flex;justify-content:center;padding:5px 16px;border-bottom:1px solid rgba(255,255,255,.14)}.home-tournaments-mobile a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.2em}}
 </style>
 <!-- Google tag for Google Ads -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17033927430"></script>
@@ -119,10 +122,11 @@
 </script>
 </head>
 <body>
-<nav>
+<nav class="home-main-nav" aria-label="Main navigation">
   <a class="logo" href="/">♟ Saran Chess Academy</a>
   <div class="nav-links">
     <a href="#how">How we teach</a>
+    <a href="/academy-tournaments.html">Tournaments</a>
     <a href="#programs">Programs</a>
     <a href="#student-results">Results</a><a class="nav-link-highlight nav-link-highlight--videos" href="#student-videos">Class Videos</a><a class="nav-link-highlight nav-link-highlight--audience" href="#parents">Kids, Teens &amp; Adults</a>
     <a href="/traps.html">Traps</a>
@@ -161,6 +165,7 @@
   </div>
   <a class="btn btn-green" href="#join">Book a free Demo</a>
 </nav>
+<div class="home-tournaments-mobile"><a href="/academy-tournaments.html">Tournaments</a></div>
 <section class="master-hero" aria-labelledby="master-hero-title">
   <div class="master-hero__inner">
     <div class="master-hero__copy">
