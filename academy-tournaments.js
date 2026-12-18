@@ -1,6 +1,7 @@
 'use strict';
 const eventArea=document.querySelector('#tour-events');
 const statusLine=document.querySelector('#feed-status');
+const regional=document.querySelector('#regional-tournaments');
 const filters=[...document.querySelectorAll('[data-view]')];
 const dateFormat=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
 let events=null,view='upcoming',loadError=false;
@@ -28,6 +29,7 @@ function isPast(event,now){
 function render(){
  for(const button of filters)button.setAttribute('aria-pressed',String(button.dataset.view===view));
  eventArea.replaceChildren();
+ if(regional)regional.hidden=view==='results';
  if(loadError){statusLine.textContent='Tournament updates could not load. Please refresh to try again.';return;}
  if(!events){statusLine.textContent='Loading academy updates…';return;}
  const now=Date.now(),past=view==='results';
@@ -59,3 +61,35 @@ fetch('/academy-tournament-events.json',{cache:'no-store'}).then(response=>{
   .map(e=>({...e,starts:Date.parse(e.startsAt)}));
  render();
 }).catch(()=>{loadError=true;render();});
+
+const dayLabel = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function listingDate(start,end){
+ const first=Date.parse(start),last=Date.parse(end);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!Number.isFinite(first))return '';
+ return Number.isFinite(last)&&last!==first ? dayLabel.formatRange(new Date(first),new Date(last)) : dayLabel.format(new Date(first));
+}
+async function showNearby(path,areaId){
+ const area=document.getElementById(areaId), info=document.getElementById(areaId+'-status');
+ if(!area||!info)return;
+ try{
+  const response=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('Feed not ready');
+  const data=await response.json();
+  const upcoming=Array.isArray(data.events)?data.events.filter(e=>typeof e?.title==='string'&&typeof e.place==='string'&&listingDate(e.start,e.end)).slice(0,3):[];
+  if(!upcoming.length){info.textContent='No events available here right now. See the official calendar below.';return;}
+  info.textContent=data.status==='live'?'From the official calendar. Confirm details with the organizer.':'Showing the last verified listings. Confirm details with the organizer.';
+  for(const event of upcoming){
+   const card=document.createElement('article');card.className='event';
+   addText(card,'h4',event.title);
+   addText(card,'p',event.place+(listingDate(event.start,event.end)?' · '+listingDate(event.start,event.end):''));
+   addLink(card,'Event details ↗',event.url);
+   area.append(card);
+  }
+ }catch{
+  info.textContent='Listings are temporarily unavailable. See the official calendar below.';
+ }
+}
+if(regional){
+ showNearby('/api/tournaments/fide-india','nearby-india');
+ showNearby('/api/tournaments/us-chess','nearby-usa');
+}
