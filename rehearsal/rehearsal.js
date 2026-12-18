@@ -1,6 +1,7 @@
 import {pieces} from './pieces.js';
 import {Chess} from './chess.js';
 import {annotate, openingIndex} from './game-notes.js';
+import {bindOpeningSearch} from './opening-search.js';
 const $=id=>document.getElementById(id), board=$('board');
 let archive=[],collections={},custom={world:[],candidates:[]},activeCollection="world",game,chess=new Chess(),side='w',mode='replay',ply=0,pick='',mark=[],misses=new Set(),running=false,clockOn=false,stamp=0,times={w:180000,b:180000},token=0,progress={};
 try{progress=JSON.parse(localStorage.getItem('wcc-rehearsal-v1')||'{}')}catch{}
@@ -138,9 +139,23 @@ $('upload').onchange=async e=>{
  const chunks=(await f.text()).replace(/\r/g,'').trim().split(/\n\s*\n(?=\[Event\s+")/m);
  for(const pgn of chunks){try{const c=new Chess();c.loadPgn(pgn);const h=c.getHeaders(),m=c.history({verbose:true});if(!m.length){errors++;continue;}result.push({round:h.Round||String(result.length+1),white:h.White||'White',black:h.Black||'Black',result:h.Result||'*',fen:m[0].before,moves:m.map(m=>m.lan),san:m.map(m=>m.san)});}catch{errors++;}}
  if(!result.length){output('No playable PGN games found in this file.');return;}
- const local={id:'local:'+f.name,year:'Your PGN',name:f.name,games:result};custom[activeCollection].push(local);archive.push(local);events(archive.length-1);output(result.length+' game(s) imported.'+(errors?' '+errors+' unreadable or empty game(s) skipped.':''));
+ const local={id:'local:'+f.name,year:'Your PGN',name:f.name,games:result};custom[activeCollection].push(local);archive.push(local);events(archive.length-1);$('opening-search').dispatchEvent(new Event('input'));output(result.length+' game(s) imported.'+(errors?' '+errors+' unreadable or empty game(s) skipped.':''));
 };
 setInterval(clock,120);render();
+const searchData=fetch('./opening-search-v1.json').then(r=>r.ok?r.json():null).catch(()=>null);
+bindOpeningSearch({collections,custom,searchData,getOpening:g=>{
+ if(!noteCache.has(g))noteCache.set(g,annotate(g,book));
+ const n=noteCache.get(g).opening;
+ return n?n.eco+' · '+n.name:null;
+},openGame:(collection,edition,number)=>{
+ $('collection').value=collection;
+ showCollection(collection);
+ const i=archive.indexOf(edition);
+ if(i<0)return;
+ $('event').value=String(i);games();
+ $('game').value=String(number);preview();
+ $('game').focus();
+}});
 try{
  const [response, ref]=await Promise.all([fetch('./archive.json'),fetch('./openings-v1.json').catch(()=>null)]);
  if(ref?.ok){try{book=openingIndex(await ref.json());}catch{}}
@@ -148,4 +163,5 @@ if(!response.ok)throw Error('Could not load data');
  collections.world=await response.json();if(!collections.world.length)throw Error('Empty archive');
  showCollection('world');
  try{const response=await fetch('./candidates_open.json');if(response.ok){collections.candidates=await response.json();if(collections.candidates.length)$('collection').disabled=false;}}catch{}
+ $('opening-search').dispatchEvent(new Event('input'));
 }catch{output('Archive could not load. You can still upload your own PGN.');}
