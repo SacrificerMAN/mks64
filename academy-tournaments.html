@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1222">
+<meta name="description" content="Official Saran Chess Academy tournament announcements, registrations and results.">
+<title>Academy Tournaments | Saran Chess Academy</title>
+<link rel="stylesheet" href="/academy-tournaments.css">
+<script defer src="/academy-tournaments.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="shell header-inner">
+  <a class="brand" href="/"><img src="/saran-knight-logo.png" alt="" width="44" height="44"><span>Saran Chess Academy</span></a>
+  <a href="/explore.html">Chess Hub</a>
+</div></header>
+<main class="shell">
+  <section class="hero">
+    <p class="eyebrow">Saran Chess Academy · Official updates</p>
+    <h1>Academy Tournaments</h1>
+    <p class="lede">Find our next event, check the format and start time, and come back for official results.</p>
+    <a class="directory" href="/tournaments.html">Browse other chess events ↗</a>
+  </section>
+  <section class="board" aria-labelledby="schedule-title">
+    <h2 id="schedule-title">Tournament board</h2>
+    <div class="filters" role="group" aria-label="Filter academy tournaments">
+      <button type="button" data-view="upcoming" aria-pressed="true">Upcoming</button>
+      <button type="button" data-view="results" aria-pressed="false">Past &amp; Results</button>
+    </div>
+    <p class="status" id="feed-status" role="status">Loading academy updates…</p>
+    <div class="events" id="tour-events"></div>
+    <noscript><p>Turn on JavaScript to see the academy tournament board.</p></noscript>
+  </section>
+</main>
+<footer class="shell">Saran Chess Academy · <a href="/explore.html">Chess Hub</a></footer>
+</body>
+</html>
