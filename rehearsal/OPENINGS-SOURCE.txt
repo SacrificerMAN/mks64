@@ -1,0 +1,3 @@
+Opening names, ECO codes and reference positions: Lichess chess-openings (CC0 1.0).
+https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074
+Pawn structure is derived directly from each game's moves.

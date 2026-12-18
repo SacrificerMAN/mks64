@@ -1,5 +1,6 @@
 import {pieces} from './pieces.js';
 import {Chess} from './chess.js';
+import {annotate, openingIndex} from './game-notes.js';
 const $=id=>document.getElementById(id), board=$('board');
 let archive=[],collections={},custom={world:[],candidates:[]},activeCollection="world",game,chess=new Chess(),side='w',mode='replay',ply=0,pick='',mark=[],misses=new Set(),running=false,clockOn=false,stamp=0,times={w:180000,b:180000},token=0,progress={};
 try{progress=JSON.parse(localStorage.getItem('wcc-rehearsal-v1')||'{}')}catch{}
@@ -64,6 +65,28 @@ function finish(message){
  $('misses').replaceChildren(...[...misses].map(i=>{const b=document.createElement('button');b.textContent=(Math.floor(i/2)+1)+(i%2?'…':'.')+' '+game.san[i];b.onclick=()=>{ $('mode').value='practice';start(i) };return b;}));
  showTime();
 }
+const noteCache=new WeakMap();
+let book=new Map();
+function showNotes(g){
+ const card=$('game-notes');
+ card.hidden=!g||mode!=='replay';
+ if(card.hidden)return;
+ if(!noteCache.has(g))noteCache.set(g,annotate(g,book));
+ const n=noteCache.get(g), p=n.structure;
+ $('opening-name').textContent=n.opening?(n.opening.eco+' · '+n.opening.name+(n.opening.transposed?' (via transposition)':'')):
+   n.standard?'Opening not in reference book':'Opening not classified · custom starting position';
+ $('structure-name').textContent=p.label+' · after '+n.at;
+ $('structure-features').textContent=p.traits.join(' · ');
+ $('structure-features').hidden=!p.traits.length;
+ $('structure-pawns').textContent='White: '+(p.w.join(' ')||'—')+' | Black: '+(p.b.join(' ')||'—');
+ $('jump-structure').disabled=!n.snapshotPly;
+ $('jump-structure').onclick=()=>{
+  if(mode!=='replay'||game!==g)return;
+  chess=new Chess(g.fen);ply=0;mark=[];
+  while(ply<n.snapshotPly)apply(g.moves[ply]);
+  render();
+ };
+}
 function start(from=0){
  game=archive[$('event').value]?.games[$('game').value];if(!game)return;
  token++;side=$('color').value;mode=$('mode').value;ply=0;pick='';mark=[];misses=new Set();
@@ -72,7 +95,7 @@ function start(from=0){
  $('hint').hidden=mode!=='practice';$('prev').disabled=$('next').disabled=mode!=='replay';$('review').hidden=true;
  $('study-moves').hidden=mode!=='replay';
  $('study-moves').replaceChildren(...(mode==='replay'?game.san.map((m,i)=>{const b=document.createElement('button'); b.textContent=(Math.floor(i/2)+1)+(i%2?'…':'.')+m;b.onclick=()=>{chess=new Chess(game.fen);ply=0;mark=[];while(ply<=i)apply(game.moves[ply]);render();};return b;}):[]));
- render();if(running)loop();else output(game.white+' vs '+game.black+'. Tap any move to jump to it.');
+ showNotes(game);render();if(running)loop();else output(game.white+' vs '+game.black+'. Tap any move to jump to it.');
 }
 function preview(){
 
@@ -80,6 +103,7 @@ function preview(){
  $('hint').hidden=$('review').hidden=true;$('prev').disabled=$('next').disabled=true;render();
  const g=archive[$('event').value]?.games[$('game').value];
  if(g&&mode==='replay'){start();return;}
+ showNotes(null);
  $('study-moves').hidden=true;
  if(g)output('Selected: '+g.white+' vs '+g.black+'.');
 }
@@ -118,7 +142,9 @@ $('upload').onchange=async e=>{
 };
 setInterval(clock,120);render();
 try{
- const response=await fetch('./archive.json');if(!response.ok)throw Error('Could not load data');
+ const [response, ref]=await Promise.all([fetch('./archive.json'),fetch('./openings-v1.json').catch(()=>null)]);
+ if(ref?.ok){try{book=openingIndex(await ref.json());}catch{}}
+if(!response.ok)throw Error('Could not load data');
  collections.world=await response.json();if(!collections.world.length)throw Error('Empty archive');
  showCollection('world');
  try{const response=await fetch('./candidates_open.json');if(response.ok){collections.candidates=await response.json();if(collections.candidates.length)$('collection').disabled=false;}}catch{}
