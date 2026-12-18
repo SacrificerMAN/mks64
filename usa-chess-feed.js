@@ -66,8 +66,15 @@ function parsePlanAhead(html){
 function future(events,now){
  return events.filter(e=>e.end>=today(now,e.zone)).map(e=>({...e,inProgress:e.start<today(now,e.zone)}));
 }
-async function download(fetcher){
+async function download(fetcher,now){
  const r=await fetcher(SOURCE,{signal:AbortSignal.timeout(8500),redirect:'error',headers:{Accept:'text/html'}});
+ if([401,403,429].includes(r.status)){
+  const raw=r.headers.get('retry-after')||'';
+  const suggested=/^\d+$/.test(raw)?Number(raw)*1000:Date.parse(raw)-now();
+  const error=Error('US Chess access or rate limit');
+  error.retryMs=Math.max(24*60*60*1000,Number.isFinite(suggested)?suggested:0);
+  throw error;
+ }
  if(!r.ok||!/text\/html/i.test(r.headers.get('content-type')||'')||!r.body)throw Error('US Chess calendar unavailable');
  const reader=r.body.getReader(), decoder=new TextDecoder();
  let html='', size=0;
@@ -83,8 +90,8 @@ function makeUsaFeed({snapshot,fetcher=global.fetch,now=Date.now}={}){
  return async()=>{
   const ts=now();
   if(ts>=expires&&ts>=retry){
-   if(!pending)pending=download(fetcher).then(events=>{const at=now();cache={checkedAt:new Date(at).toISOString(),events};expires=at+FRESH;})
-    .catch(()=>{retry=now()+RETRY;}).finally(()=>{pending=null;});
+   if(!pending)pending=download(fetcher,now).then(events=>{const at=now();cache={checkedAt:new Date(at).toISOString(),events};expires=at+FRESH;})
+    .catch(error=>{retry=now()+(error.retryMs||RETRY);}).finally(()=>{pending=null;});
    if(!cache||ts-Date.parse(cache.checkedAt)>MAX_STALE)await pending;
   }
   if(!cache||now()-Date.parse(cache.checkedAt)>MAX_STALE)return {source:SOURCE,status:'unavailable',checkedAt:null,events:[]};
