@@ -101,7 +101,8 @@ footer{padding:32px 24px;border-top:1px solid var(--border);color:var(--muted);f
   </div>
 
   <div id="panel-fide" class="panel" role="tabpanel">
-    <p class="fide-note">Curated upcoming FIDE-rated events in India. Tap <strong>Details</strong> for the official page. Page numbers below show more upcoming events.</p>
+    <p class="fide-note">Upcoming India events listed by AICF with FIDE event codes. Tap <strong>Details</strong> for the event’s FIDE page. Dates are in IST.</p>
+    <p id="fideFeedStatus" class="fide-note" role="status">Select FIDE India to load events.</p>
     <div class="fide-list" id="fideList"></div>
     <div class="fide-pager" id="fidePager" aria-label="Tournament pages"></div>
     <p style="margin-top:22px;display:flex;flex-wrap:wrap;gap:10px">
@@ -145,55 +146,79 @@ footer{padding:32px 24px;border-top:1px solid var(--border);color:var(--muted);f
       btn.classList.add('active');btn.setAttribute('aria-selected','true');
       Object.keys(panels).forEach(k=>panels[k].classList.remove('active'));
       panels[btn.dataset.tab].classList.add('active');
+      if(btn.dataset.tab==='fide')loadFide();
     };
   });
 
-  const FIDE_EVENTS = [
-    {d:'07',m:'Oct',title:'Eight Square Chess Academy — 3rd International FIDE Rated Open',meta:'Chennai · Tamil Nadu · Classical · 7–11 Oct 2026',url:'https://ratings.fide.com/tournament_information.phtml?event=485051'},
-    {d:'07',m:'Oct',title:'Nexchess International Open FIDE Rating',meta:'Delhi · Classical · 7–11 Oct 2026',url:'https://ratings.fide.com/tournament_information.phtml?event=492654'},
-    {d:'11',m:'Oct',title:'1st Chess-Titans FIDE Rated Rapid',meta:'Bengaluru · Karnataka · Rapid · 11 Oct 2026',url:'https://ratings.fide.com/tournament_information.phtml?event=494630'},
-    {d:'12',m:'Oct',title:'National Sub-Junior Open & Girls’ Championships',meta:'Hyderabad · 12–20 Oct 2026',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'17',m:'Oct',title:'1st Shivbhumi International Open FIDE Rapid Rating',meta:'Pune · Maharashtra · Rapid · 17–18 Oct 2026',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'17',m:'Oct',title:'1st Manchester City International Open FIDE Rated',meta:'Coimbatore · Tamil Nadu · from 17 Oct 2026',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'23',m:'Oct',title:'Western Asian Junior Chess Championship 2026 Rapid',meta:'Ahmedabad · Gujarat · Rapid · 23 Oct 2026',url:'https://aicf.in/'},
-    {d:'23',m:'Oct',title:'Western Asian Junior Girls Chess Championship 2026 Rapid',meta:'Ahmedabad · Gujarat · Rapid · 23 Oct 2026',url:'https://aicf.in/'},
-    {d:'24',m:'Oct',title:'Dasara Cup Open FIDE Rated Rapid & Blitz',meta:'Shivamogga · Karnataka · 24–25 Oct 2026',url:'https://aicf.in/all-events/'},
-    {d:'25',m:'Oct',title:'9th N L Pandiyar Memorial International Open FIDE Rating',meta:'Udaipur · Rajasthan · Classical · 25–29 Oct 2026',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'30',m:'Oct',title:'7th SSS International Below 1800 FIDE Rated',meta:'Pudukkottai · Tamil Nadu · 30 Oct – 1 Nov 2026',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'30',m:'Oct',title:'1st Chola Chess Open International Grandmasters',meta:'Chennai · 30 Oct – 7 Nov 2026 · 2250+',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'11',m:'Nov',title:'All India Open Shantikumarji Firodiya Classical FIDE Rating',meta:'Ahilyanagar · Maharashtra · Classical · 11–15 Nov 2026',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'21',m:'Nov',title:'1st CastleMasters International Open Rapid FIDE Rated',meta:'Gurgaon · Haryana · Rapid · 21–22 Nov 2026',url:'https://ratings.fide.com/rated_tournaments.phtml?country=IND'},
-    {d:'29',m:'Nov',title:'63rd National Chess Championship 2026',meta:'Varanasi · UP · 29 Nov – 9 Dec 2026',url:'https://aicf.in/all-events/'},
-    {d:'30',m:'Nov',title:'52nd National Women Chess Championship 2026',meta:'Telangana · 30 Nov – 10 Dec 2026',url:'https://aicf.in/all-events/'}
-  ];
   const PER = 6;
-  let fidePage = 0;
-  const fideList = document.getElementById('fideList');
-  const fidePager = document.getElementById('fidePager');
-  function renderFide(){
-    if(!fideList) return;
-    const pages = Math.max(1, Math.ceil(FIDE_EVENTS.length / PER));
-    if(fidePage >= pages) fidePage = pages - 1;
-    const start = fidePage * PER;
-    const slice = FIDE_EVENTS.slice(start, start + PER);
-    fideList.innerHTML = slice.map(e =>
-      '<article class="fide-card"><div class="fide-date"><b>'+e.d+'</b><span>'+e.m+'</span></div><div><h3><a href="'+e.url+'" target="_blank" rel="noopener">'+e.title+'</a></h3><div class="fide-meta">'+e.meta+'</div></div><a class="fide-badge" href="'+e.url+'" target="_blank" rel="noopener">Details →</a></article>'
-    ).join('');
-    let html = '<button type="button" data-p="prev" '+(fidePage===0?'disabled':'')+' aria-label="Previous">‹</button>';
-    for(let i=0;i<pages;i++) html += '<button type="button" data-p="'+i+'" class="'+(i===fidePage?'active':'')+'">'+(i+1)+'</button>';
-    html += '<button type="button" data-p="next" '+(fidePage>=pages-1?'disabled':'')+' aria-label="Next">›</button>';
-    fidePager.innerHTML = html;
-    fidePager.querySelectorAll('button').forEach(btn=>{
-      btn.onclick=()=>{
-        const p=btn.dataset.p;
-        if(p==='prev'){ if(fidePage>0) fidePage--; }
-        else if(p==='next'){ if(fidePage<pages-1) fidePage++; }
-        else fidePage=parseInt(p,10);
-        renderFide();
-      };
-    });
+  let fidePage=0, fideEvents=[], fideLoading=false, fideUpdated=0;
+  const fideList=document.getElementById('fideList');
+  const fidePager=document.getElementById('fidePager');
+  const fideStatus=document.getElementById('fideFeedStatus');
+  const itemDate=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'});
+  const checkDate=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
+  function add(node,tag,value,cls){
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    if(value)el.textContent=value;
+    node.append(el);
+    return el;
   }
-  renderFide();
+  function renderFide(){
+    const count=fideEvents.length;
+    const pages=Math.ceil(count/PER);
+    fidePage=Math.min(fidePage,Math.max(0,pages-1));
+    fideList.replaceChildren();
+    fidePager.replaceChildren();
+    for(const event of fideEvents.slice(fidePage*PER,(fidePage+1)*PER)){
+      const date=new Date(event.start+'T00:00:00Z'), end=new Date(event.end+'T00:00:00Z');
+      const card=add(fideList,'article',null,'fide-card');
+      const badge=add(card,'div',null,'fide-date');
+      add(badge,'b',String(date.getUTCDate()).padStart(2,'0'));
+      add(badge,'span',date.toLocaleDateString('en-IN',{month:'short',timeZone:'UTC'}));
+      const content=add(card,'div');
+      const link=add(add(content,'h3'),'a',event.title);
+      const meta=[event.place,itemDate.format(date)+(event.end===event.start?'':' – '+itemDate.format(end))].filter(Boolean);
+      add(content,'div',meta.join(' · '),'fide-meta');
+      const details=add(card,'a','Details →','fide-badge');
+      for(const a of [link,details]){
+        a.href='https://ratings.fide.com/tournament_information.phtml?event='+event.id;
+        a.target='_blank';a.rel='noopener';
+      }
+    }
+    if(pages<2)return;
+    function pageButton(label,dest,aria){
+      const b=add(fidePager,'button',label,label===String(fidePage+1)?'active':null);
+      b.type='button';
+      if(aria)b.setAttribute('aria-label',aria);
+      if(label===String(fidePage+1))b.setAttribute('aria-current','page');
+      b.disabled=dest<0||dest>=pages;
+      b.onclick=()=>{fidePage=dest;renderFide();fidePager.querySelector('[aria-current=page]')?.focus();};
+    }
+    pageButton('‹',fidePage-1,'Previous');
+    for(let i=0;i<pages;i++)pageButton(String(i+1),i,'Page '+(i+1));
+    pageButton('›',fidePage+1,'Next');
+  }
+  async function loadFide(){
+    if(fideLoading || (fideUpdated&&Date.now()-fideUpdated<300000))return;
+    fideLoading=true;
+    if(!fideEvents.length)fideStatus.textContent='Loading the AICF calendar…';
+    try{
+      const response=await fetch('/api/tournaments/fide-india');
+      if(!response.ok)throw Error('Calendar unavailable');
+      const payload=await response.json();
+      if(payload.status==='unavailable'||!Array.isArray(payload.events))throw Error('Calendar unavailable');
+      fideEvents=payload.events.filter(e=>e&&/^\d{5,9}$/.test(e.id)&&/^20\d\d-\d\d-\d\d$/.test(e.start)&&/^20\d\d-\d\d-\d\d$/.test(e.end)
+        &&Number.isFinite(Date.parse(e.start))&&Number.isFinite(Date.parse(e.end))&&typeof e.title==='string');
+      const checked=checkDate.format(new Date(payload.checkedAt));
+      fideStatus.textContent=(fideEvents.length?fideEvents.length+' upcoming events':'No upcoming events currently listed')+' · AICF '+(payload.status==='cached'?'saved schedule from ':'checked ')+checked+' IST.';
+      fideUpdated=Date.now();
+      renderFide();
+    }catch{
+      fideStatus.textContent='Could not refresh the AICF calendar. Use the official calendars below for the latest dates.';
+    }finally{fideLoading=false;}
+  }
+  setInterval(()=>{if(!document.hidden&&panels.fide.classList.contains('active'))loadFide();},900000);
 
   const USA_EVENTS = [
     {d:'10',m:'Oct',title:'2026 U.S. Championship & U.S. Women’s Championship',meta:'St. Louis, MO · 10–24 Oct 2026 · National',url:'https://new.uschess.org/national-events-calendar'},
